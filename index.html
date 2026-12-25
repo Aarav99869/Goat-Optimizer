@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GoatOptimizer — Interactive Windows Debloater</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #10141d;
+      --surface-2: #161c28;
+      --border: #222b3d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-dim: rgba(34, 197, 94, 0.12);
+      --accent-glow: rgba(34, 197, 94, 0.25);
+      --warning: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% -10%, rgba(34, 197, 94, 0.12), transparent 55%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid rgba(34, 43, 61, 0.6);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      background: rgba(8, 10, 15, 0.8);
+      z-index: 50;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: #3a4866;
+      background: var(--surface);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0 auto 38px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    /* Command Box */
+    .cmd-wrapper {
+      max-width: 740px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.02);
+      text-align: left;
+    }
+
+    .cmd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2b354b;
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #06080c;
+      border: 1px solid #1e2636;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .prompt-symbol {
+      color: var(--accent);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    #command-text {
+      flex: 1;
+      color: #e2e8f0;
+      font-size: 0.94rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    #command-text::-webkit-scrollbar {
+      display: none;
+    }
+
+    .btn-copy {
+      background: var(--accent);
+      color: #051b0d;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
+    }
+
+    .cmd-note {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .local-warning {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(234, 179, 8, 0.08);
+      border: 1px solid rgba(234, 179, 8, 0.28);
+      color: #fde047;
+      font-size: 0.8rem;
+      display: none;
+    }
+
+    /* How to Run */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 46px 0 64px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .step-card h3 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .step-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    kbd {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.8em;
+      color: var(--text);
+    }
+
+    /* What it asks section */
+    .section-head {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .section-head h2 {
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: #33415c;
+    }
+
+    .feature-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Terminal Preview */
+    .preview-box {
+      background: #06080c;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 70px;
+      overflow-x: auto;
+    }
+
+    .preview-box pre {
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .c-green { color: #4ade80; }
+    .c-cyan { color: #38bdf8; }
+    .c-yellow { color: #facc15; }
+    .c-gray { color: #64748b; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      background: #06080c;
+      flex: 1;
+    }
+
+    .modal-body pre {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-badge">G</div>
+        <span>GoatOptimizer</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-ghost" id="btn-inspect">Inspect Script</button>
+        <a class="btn-ghost" href="goat.ps1" download="goat.ps1">Download .ps1</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        Windows 10 &amp; 11 • 100% Interactive &amp; Transparent
+      </div>
+      <h1>Debloat Windows.<br /><span>Approve every single step.</span></h1>
+      <p class="subtitle">
+        GoatOptimizer cleans out bloatware, tracking, and taskbar clutter—without making silent changes. Before modifying anything, it explains what it's going to do and asks for your permission.
+      </p>
+
+      <div class="cmd-wrapper">
+        <div class="cmd-top">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <span>PowerShell (Run as Administrator)</span>
+        </div>
+        <div class="cmd-bar">
+          <span class="prompt-symbol mono">&gt;</span>
+          <code id="command-text">irm "https://YOUR-DOMAIN.com/goat.ps1" | iex</code>
+          <button class="btn-copy" id="btn-copy">
+            <span id="copy-label">Copy</span>
+          </button>
+        </div>
+        <div class="cmd-note">
+          <span>Compatible with PowerShell 5.1+ &amp; Windows Terminal</span>
+          <span>Never obfuscated • Creates a Restore Point first</span>
+        </div>
+        <div class="local-warning" id="local-warning">
+          You are viewing this page locally (<code>file://</code>). Once you upload <code>index.html</code> and <code>goat.ps1</code> to a web host (e.g., GitHub Pages or Netlify), this command will automatically update to your live URL.
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 1</span>
+          <h3>Copy Command</h3>
+          <p>Click <strong>Copy</strong> above or inspect the full PowerShell source first using the button at the top.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 2</span>
+          <h3>Open Admin PowerShell</h3>
+          <p>Press <kbd>Win</kbd> + <kbd>X</kbd> and select <strong>Terminal (Admin)</strong> or <strong>PowerShell (Admin)</strong>.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 3</span>
+          <h3>Review &amp; Confirm</h3>
+          <p>Paste with right-click or <kbd>Ctrl</kbd> + <kbd>V</kbd>, press <kbd>Enter</kbd>, and choose <kbd>Y</kbd> or <kbd>N</kbd> at each prompt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>What GoatOptimizer Asks Before Changing</h2>
+        <p>Every category presents a clear summary and waits for your explicit <code>[Y/N]</code> input.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 01 • Safety First</span>
+          <h3>System Restore Point</h3>
+          <p>Offers to create a restore point named <code>GoatOptimizer_Backup</code> before touching any apps or registry keys.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 02 • Bloatware</span>
+          <h3>Consumer Bloat Removal</h3>
+          <p>Scans your PC first and lists exact pre-installed promo apps found (Bing News, Weather, Clipchamp, Solitaire, Tips) before removing anything.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 03 • Gaming Safe</span>
+          <h3>Optional Xbox Removal</h3>
+          <p>Keeps Xbox &amp; Game Bar in a separate prompt with a clear warning so PC gamers and Game Pass users don't accidentally break gaming features.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 04 • Privacy</span>
+          <h3>Telemetry &amp; Ad Removal</h3>
+          <p>Asks before disabling Advertising ID, Start Menu promo suggestions, DiagTrack telemetry, and Windows Update P2P uploads.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 05 • Clean UI</span>
+          <h3>Taskbar &amp; Search Cleanup</h3>
+          <p>Optionally hides Widgets/News feeds, Copilot button, Task View, and stops Bing web searches from cluttering your Start Menu.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-tag">Prompt 06–07 • Usability</span>
+          <h3>Explorer &amp; Context Menu</h3>
+          <p>Lets you show file extensions, default Explorer to "This PC", and restore the classic right-click menu on Windows 11.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Interactive Terminal Preview</h2>
+        <p>What you will see inside PowerShell when running GoatOptimizer.</p>
+      </div>
+
+      <div class="preview-box">
+<pre><code><span class="c-green">============================================================
+  GoatOptimizer - Interactive Windows Debloater &amp; Optimizer
+  Nothing runs without your explicit [Y] confirmation.
+============================================================</span>
+
+<span class="c-gray">------------------------------------------------------------</span>
+<span class="c-cyan">[STEP] 2. Remove Pre-installed Consumer Bloatware</span>
+What this is going to do:
+  - The following installed apps were detected and will be uninstalled:
+    * Microsoft.BingNews
+    * Microsoft.BingWeather
+    * Microsoft.MicrosoftSolitaireCollection
+    * Clipchamp.Clipchamp
+  - Core apps (Microsoft Store, Calculator, Photos, Edge WebView2) will NOT be touched.
+
+Proceed with this step? [Y] Yes  [N] No (Skip)  [Q] Quit: <span class="c-yellow">y</span></code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      GoatOptimizer • Always inspect scripts before running them in an elevated terminal.
+    </div>
+  </footer>
+
+  <!-- Script Viewer Modal -->
+  <div class="modal-backdrop" id="script-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>goat.ps1 — Source Code</strong>
+        <button class="btn-ghost" id="btn-close-modal">Close</button>
+      </div>
+      <div class="modal-body">
+        <pre><code id="modal-code">Loading goat.ps1...</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const commandEl = document.getElementById('command-text');
+    const copyBtn = document.getElementById('btn-copy');
+    const copyLabel = document.getElementById('copy-label');
+    const localWarning = document.getElementById('local-warning');
+
+    // Automatically construct command from current domain when hosted over http/https
+    const isWebHosted = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    let scriptUrl = 'https://YOUR-DOMAIN.com/goat.ps1';
+
+    if (isWebHosted) {
+      // Resolves relative to current directory so subfolders (e.g. GitHub Pages) work automatically
+      scriptUrl = new URL('goat.ps1', window.location.href).href;
+    } else {
+      localWarning.style.display = 'block';
+    }
+
+    const fullCommand = `irm "${scriptUrl}" | iex`;
+    commandEl.textContent = fullCommand;
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(fullCommand);
+      } catch {
+        const temp = document.createElement('textarea');
+        temp.value = fullCommand;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+
+      copyLabel.textContent = 'Copied!';
+      setTimeout(() => {
+        copyLabel.textContent = 'Copy';
+      }, 2000);
+    });
+
+    // Modal logic to inspect goat.ps1
+    const modal = document.getElementById('script-modal');
+    const modalCode = document.getElementById('modal-code');
+    const btnInspect = document.getElementById('btn-inspect');
+    const btnClose = document.getElementById('btn-close-modal');
+
+    btnInspect.addEventListener('click', async () => {
+      modal.classList.add('open');
+      if (!isWebHosted) {
+        modalCode.textContent = 'Local file:// preview blocks browser fetch() requests.\nHost index.html and goat.ps1 together (or open goat.ps1 directly in a text editor) to view it here.';
+        return;
+      }
+      try {
+        const res = await fetch(scriptUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        modalCode.textContent = await res.text();
+      } catch (err) {
+        modalCode.textContent = 'Could not load goat.ps1 (' + err.message + '). Make sure goat.ps1 is in the same folder as index.html.';
+      }
+    });
+
+    btnClose.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
